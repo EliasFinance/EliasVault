@@ -1,0 +1,285 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>ELIAS Vault 0.2.1 · Rekonstruktion</title><style>*{box-sizing:border-box}body{margin:0;background:#101b29;color:#f4f7fa;font:16px system-ui}main{max-width:620px;margin:auto;padding:24px}small,label{color:#aab9ca}header small{color:#e5ad68;letter-spacing:2px}h1{font-size:36px;margin:12px 0}h2{font-size:21px}section{background:#1b2b3d;border-radius:20px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 5px}input,select{width:100%;padding:12px;background:#101b29;color:white;border:1px solid #40536a;border-radius:10px;font:inherit}button,.link{background:#70e1bd;color:#10251f;border:0;padding:12px;border-radius:12px;font:inherit;font-weight:bold;cursor:pointer;display:inline-block;text-decoration:none;margin:5px 0}button.secondary{background:#26384b;color:white}nav{display:flex;gap:8px}nav button{flex:1;background:#26384b;color:#aab9ca}nav button[aria-current]{background:#58401e;color:#ffe4a0;outline:1px solid #ffd16b}output{display:block;font-size:32px;color:#70e1bd;font-weight:bold}p{line-height:1.5}.warn{color:#ffe0a0}.line{border-top:1px solid #40536a;padding:12px 0;overflow-wrap:anywhere}img{max-width:100%;max-height:300px;object-fit:contain;display:block;margin:8px auto}button:disabled{opacity:.5} [hidden]{display:none!important}
+:root{color-scheme:dark;--muted:#b7c7d9;--mint:#70e1bd;--gold:#ffda90}
+body{font-family:system-ui,-apple-system,sans-serif}
+main{padding:clamp(14px,4.6vw,24px);padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,8.5vw,36px);letter-spacing:-.04em;margin:8px 0}
+h2{font-size:20px;letter-spacing:-.025em;margin:0 0 12px}
+h3{font-size:17px;margin:6px 0}
+header small{font-size:12px;letter-spacing:1.75px;font-weight:650}
+section{padding:clamp(15px,4.6vw,21px);border:1px solid #293d51;overflow-wrap:anywhere}
+button,.link{min-height:44px;padding:12px 14px;font-size:15px;margin-right:6px}
+button:active,.link:active{filter:brightness(.88)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav button{min-width:0;margin:0;padding:12px 3px;color:#d4dfeb}
+nav{margin:18px 0 0;gap:6px}
+label,small,.muted{color:var(--muted);font-size:14px;line-height:1.42}
+p{margin:7px 0 12px}
+p:empty{margin:0}
+.warn{font-size:14px;color:#ffdd9e}
+.status{color:var(--mint);font-size:14px;overflow-wrap:anywhere}
+.status:not(:empty){margin-top:10px}
+.line{padding:14px 0}
+.line:last-child{padding-bottom:0}
+.line:first-child{border-top:0;padding-top:0}
+.line p{margin:5px 0 10px}
+input,select{min-width:0;max-width:100%;min-height:46px}
+input[type=date]{-webkit-appearance:none;display:block;min-height:48px}
+input[type=file]{font-size:14px;padding:7px}
+input::file-selector-button{font:inherit;background:#344d64;border:none;border-radius:7px;color:white;padding:9px}
+form button,#saveDoc{margin-top:14px}
+#total{font-size:clamp(26px,8.5vw,36px);letter-spacing:-.04em;margin:3px 0 16px}
+#average{font-size:22px;color:#f5f8fc;letter-spacing:-.02em}
+#summary{border-top:1px solid #40536a;margin:15px 0 0;padding-top:13px;font-size:14px}
+#warning{margin:8px 0 14px;font-size:14px;line-height:1.45;color:#d1dce8}
+#warning strong{color:var(--gold)}
+.timing{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timing span{color:var(--gold);font-size:14px;text-align:right}
+summary{padding:12px 0;cursor:pointer;color:var(--mint)}
+details{margin:4px 0 8px}
+button.danger{color:#ffbcb4}
+label[for=period]{margin-top:8px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:9px;align-items:end}
+.split div{min-width:0}
+#addContract,#chooseContract{width:100%;margin:7px 0}
+#contractHint{margin-top:7px}
+footer{color:#98aabd;text-align:center;font-size:12px;line-height:1.6}
+@media(max-width:350px){.split{display:block}nav button{font-size:14px}section{border-radius:16px}nav{gap:4px}}
+</style></head>
+<body><main>
+<header><small>ELIAS / VAULT · PROTOTYP 0.2.1</small><h1>Deine Dokumente.</h1></header>
+<p id="warning"><strong>Nur Testdaten verwenden.</strong> Alles bleibt unverschlüsselt im Arbeitsspeicher. Beim Neuladen gehen die Eingaben verloren.</p>
+<noscript>Öffne die Seite in einem Browser mit aktiviertem JavaScript.</noscript>
+<nav aria-label="Hauptmenü">
+<button data-view="home" aria-current="page">Übersicht</button>
+<button data-view="policies">Verträge</button>
+<button data-view="docs">Scanner</button>
+</nav>
+<div id="home">
+<section>
+<small>Versicherungsbeiträge pro Jahr</small><output id="total">0,00 €</output>
+<small>Monatlicher Durchschnitt</small><output id="average">0,00 €</output>
+<p id="summary"></p>
+</section>
+<section><h2>Kündigungsfristen</h2><div id="deadlines"></div>
+<button class="secondary" id="addContract" data-view="policies">Verträge verwalten</button></section>
+<section><h2>Dokumente erfassen</h2><p>Fotos und PDFs lassen sich auch später einem Vertrag zuordnen.</p><button data-view="docs">Scanner öffnen</button></section>
+</div>
+<div id="policies" hidden>
+<section><h2 id="editorTitle">Vertrag hinzufügen</h2>
+<form id="policyForm" autocomplete="off" novalidate>
+<label for="name">Bezeichnung</label><input id="name" required maxlength="100" placeholder="z. B. Haftpflicht">
+<label for="provider">Anbieter (optional)</label><input id="provider" maxlength="100" placeholder="z. B. Musterversicherung">
+<div class="split">
+<div><label for="amount">Beitrag in €</label><input id="amount" required type="text" inputmode="decimal" maxlength="12" placeholder="10,00"></div>
+<div><label for="period">Zahlweise</label><select id="period"><option value="year">Jährlich</option><option value="month">Monatlich</option></select></div>
+</div>
+<label for="deadline">Kündigung spätestens am (optional)</label><input id="deadline" type="date" min="1900-01-01" max="9999-12-31">
+<p class="warn" id="error" role="alert"></p>
+<button id="savePolicy" type="submit">Speichern</button><button type="button" class="secondary" id="cancel" hidden>Abbrechen</button>
+</form>
+<p class="status" id="saved" role="status"></p></section>
+<section><h2>Meine Verträge</h2><div id="policyList"></div></section>
+</div>
+<div id="docs" hidden>
+<section><h2>Dokument erfassen</h2>
+<label for="owner">Vertrag auswählen</label><select id="owner"></select>
+<p class="muted" id="contractHint"></p>
+<button id="chooseContract" class="secondary" data-view="policies">Vertrag anlegen</button>
+<label for="camera">Foto aufnehmen</label><input id="camera" type="file" accept="image/*" capture="environment">
+<label for="files">Fotos oder PDF auswählen</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" multiple>
+<p><small>Mehrere Dateien bilden ein Dokument. Je Datei bis 20 MB, zusammen bis 60 MB. HEIC wird noch nicht unterstützt.</small></p>
+<div id="draft"></div><button id="saveDoc" disabled>Dokument übernehmen</button>
+<p id="status" role="status" class="status"></p></section>
+<section><h2>Erfasste Dokumente</h2><div id="docList"></div></section>
+</div>
+<footer>ELIAS Vault 0.2.1 · Rekonstruktion vom 16.12.2026</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const money=c=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(c/100);
+let policies=[],docs=[],draft=[],next=1,editing=null,busy=false;
+const max=20*1024*1024,cap=60*1024*1024;
+function el(tag,txt,parent){const n=document.createElement(tag);if(txt!==null)n.textContent=txt;if(parent)parent.append(n);return n}function btn(parent,txt,fn){const b=el('button',txt,parent);b.type='button';b.className='secondary';b.onclick=fn;return b}
+function view(id){
+  for(const key of ['home','policies','docs']) $(key).hidden=key!==id;
+  for(const b of document.querySelectorAll('nav button')){
+    if(b.dataset.view===id) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  }
+  if(id==='home') renderTotals();
+}
+for(const b of document.querySelectorAll('[data-view]')) b.onclick=()=>view(b.dataset.view);
+function cents(value){
+  const found=/^(\d{1,7})(?:[,.](\d{1,2}))?$/.exec(String(value).trim());
+  if(!found)return null;
+  const c=Number(found[1])*100+Number((found[2]||'').padEnd(2,'0'));
+  return c<=100000000?c:null;
+}
+function dateKey(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||s<'1900-01-01')return null;
+  const n=Date.parse(s+'T00:00:00Z');
+  return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===s?n:null;
+}
+function asDate(s){return s.split('-').reverse().join('.')}
+function caption(p){return p.name+(p.provider?' · '+p.provider:'')}
+function count(n,one,many){return n+' '+(n===1?one:many)}
+function renderTotals(){
+  const sum=policies.reduce((s,p)=>s+p.cents*(p.period==='month'?12:1),0);
+  $('total').textContent=money(sum);
+  $('average').textContent=money(Math.round(sum/12));
+  $('summary').textContent=count(policies.length,'Vertrag','Verträge')+' · '+count(docs.length,'Dokument','Dokumente');
+  const box=$('deadlines');box.replaceChildren();
+  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const dated=policies.filter(p=>p.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  if(!dated.length)el('p','Noch keine Frist eingetragen.',box).className='muted';
+  for(const p of dated){
+    const row=el('div',null,box);row.className='line timing';
+    const left=el('div',null,row);el('strong',p.name,left);el('div',asDate(p.deadline),left).className='muted';
+    const n=(dateKey(p.deadline)-today)/86400000;
+    el('span',n<0?'Abgelaufen':n===0?'Heute':n===1?'Morgen':'In '+n+' Tagen',row);
+  }
+}
+function choices(s,old,placeholder){
+  s.replaceChildren();
+  el('option',placeholder,s).value='';
+  for(const p of policies)el('option',caption(p),s).value=String(p.id);
+  s.value=policies.some(p=>String(p.id)===String(old))?String(old):'';
+}
+function edit(p){
+  editing=p?p.id:null;
+  $('name').value=p?p.name:'';
+  $('amount').value=p?(p.cents/100).toFixed(2).replace('.',','):'';
+  $('period').value=p?p.period:'year';
+  $('provider').value=p?p.provider:'';
+  $('deadline').value=p?p.deadline:'';
+  $('cancel').hidden=!p;
+  $('error').textContent='';$('saved').textContent='';
+  $('savePolicy').textContent=p?'Änderungen speichern':'Speichern';
+  $('editorTitle').textContent=p?'Vertrag bearbeiten':'Vertrag hinzufügen';
+  if(p){$('name').focus();$('editorTitle').scrollIntoView({block:'center'})}
+}
+$('cancel').onclick=()=>edit(null);
+function fail(field,msg){$('error').textContent=msg;$(field).focus()}
+$('policyForm').onsubmit=e=>{
+  e.preventDefault();$('saved').textContent='';
+  const name=$('name').value.trim(),provider=$('provider').value.trim(),amount=cents($('amount').value);
+  const deadline=$('deadline').value,period=$('period').value;
+  if(!name)return fail('name','Bitte gib eine Bezeichnung ein.');
+  if(amount===null||!['year','month'].includes(period))return fail('amount','Gib einen Betrag von 0 bis 1.000.000 € mit höchstens zwei Nachkommastellen ein. Lass Tausenderpunkte weg.');
+  if((deadline&&dateKey(deadline)===null)||!$('deadline').checkValidity())return fail('deadline','Bitte gib ein gültiges Datum ein.');
+  const p={id:editing??next++,name,provider,period,deadline,cents:amount};
+  if(editing===null)policies.push(p);
+  else policies=policies.map(old=>old.id===editing?p:old);
+  const last=$('owner').value;
+  edit(null);render();
+  if(!last&&draft.length){$('owner').value=String(p.id);renderDraft()}
+  $('saved').textContent=caption(p)+' gespeichert.';
+};
+function removePolicy(p){
+  if(docs.some(d=>d.owner===p.id)){
+    $('saved').textContent='Bitte löse zuerst im Scanner die Dokumentenzuordnung.';alert($('saved').textContent);return;
+  }
+  if(!confirm('Vertrag „'+p.name+'“ löschen?'))return;
+  policies=policies.filter(x=>x.id!==p.id);
+  if(editing===p.id)edit(null);
+  $('saved').textContent='Vertrag gelöscht.';render();
+}
+function render(){
+  renderTotals();
+  choices($('owner'),$('owner').value,'Später zuordnen');
+  $('chooseContract').hidden=policies.length>0;
+  $('contractHint').textContent=policies.length?'':'Noch kein Vertrag angelegt. Du kannst direkt mit dem Import beginnen.';
+  const list=$('policyList');list.replaceChildren();
+  if(!policies.length)el('p','Noch keine Verträge erfasst.',list).className='muted';
+  for(const p of policies){
+    const row=el('div',null,list);row.className='line';el('strong',p.name,row);
+    if(p.provider)el('div',p.provider,row).className='muted';
+    el('p',money(p.cents)+(p.period==='month'?' monatlich · '+money(12*p.cents)+' jährlich':' jährlich'),row);
+    if(p.deadline)el('p','Kündigen bis '+asDate(p.deadline),row).className='warn';
+    btn(row,'Bearbeiten',()=>edit(p));
+    btn(row,'Löschen',()=>removePolicy(p)).className='secondary danger';
+  }
+  renderDraft();renderDocs();
+}
+function bytes(){return [...draft,...docs.flatMap(d=>d.pages)].reduce((s,p)=>s+p.size,0)}
+function preview(p,parent){
+  el('p',p.name+' · '+Math.ceil(p.size/1024)+' KB',parent);
+  if(p.type.startsWith('image/')){
+    const i=el('img',null,parent);i.src=p.url;i.alt='Vorschau '+p.name;
+    i.onerror=()=>{i.remove();el('p','Bildvorschau nicht verfügbar.',parent)};
+  }else{
+    const open=el('a','PDF öffnen',parent);open.href=p.url;open.target='_blank';open.rel='noopener noreferrer';open.className='link';
+    const save=el('a','PDF herunterladen',parent);save.href=p.url;
+    save.download=p.name.replace(/(\.pdf)?$/i,'.pdf');save.className='link';
+  }
+}
+function renderDraft(){
+  $('draft').replaceChildren();
+  draft.forEach((p,i)=>{
+    const row=el('div',null,$('draft'));row.className='line';
+    el('small','Datei '+(i+1),row);preview(p,row);
+    if(i>0)btn(row,'Nach oben',()=>{[draft[i-1],draft[i]]=[draft[i],draft[i-1]];renderDraft()}).disabled=busy;
+    btn(row,'Entfernen',()=>{URL.revokeObjectURL(p.url);draft.splice(i,1);$('status').textContent='';renderDraft()}).disabled=busy;
+  });
+  $('files').disabled=$('camera').disabled=busy;
+  $('saveDoc').disabled=busy||!draft.length;
+  $('saveDoc').textContent=busy?'Dateien werden gelesen …':$('owner').value?'Dokument zuordnen':'Ohne Vertrag übernehmen';
+}
+function renderDocs(){
+  const target=$('docList');target.replaceChildren();
+  if(!docs.length)el('p','Noch keine Dokumente erfasst.',target).className='muted';
+  for(const d of docs){
+    const row=el('div',null,target);row.className='line';
+    el('strong',d.pages[0].name,row);
+    el('div',count(d.pages.length,'Datei','Dateien'),row).className='muted';
+    const label=el('label','Vertrag zuordnen oder wechseln',row);
+    const s=el('select',null,row);s.id='zuordnung-'+d.id;label.htmlFor=s.id;
+    choices(s,d.owner,'Ohne Vertrag');
+    const changed=el('p','',row);changed.setAttribute('role','status');changed.className='status';
+    s.onchange=()=>{
+      const p=policies.find(x=>x.id===Number(s.value));
+      d.owner=p?p.id:null;
+      changed.textContent=p?'Zugeordnet zu '+caption(p)+'.':'Zuordnung aufgehoben.';
+      $('status').textContent='';
+    };
+    const detail=el('details',null,row);el('summary','Vorschau und Download',detail);
+    for(const p of d.pages)preview(p,detail);
+    btn(row,'Löschen',()=>{
+      if(!confirm('Dokument mit allen enthaltenen Dateien löschen?'))return;
+      d.pages.forEach(p=>URL.revokeObjectURL(p.url));
+      docs=docs.filter(x=>x!==d);render();$('status').textContent='Dokument gelöscht.';
+    }).className='secondary danger';
+  }
+}
+async function kind(f){const a=new Uint8Array(await f.slice(0,16).arrayBuffer());const s=String.fromCharCode(...a);if(s.startsWith('%PDF-'))return 'application/pdf';if(a[0]===255&&a[1]===216&&a[2]===255)return 'image/jpeg';if(a[0]===137&&s.slice(1,4)==='PNG')return 'image/png';if(s.startsWith('GIF87a')||s.startsWith('GIF89a'))return 'image/gif';if(s.startsWith('RIFF')&&s.slice(8,12)==='WEBP')return 'image/webp';return null}
+async function add(input){
+  if(busy)return;
+  const selected=Array.from(input.files);input.value='';
+  if(!selected.length)return;
+  busy=true;renderDraft();const messages=[];
+  try{
+    for(const f of selected){
+      if(!f.size||f.size>max||bytes()+f.size>cap){messages.push(f.name+' ist leer oder überschreitet das Größenlimit.');continue}
+      try{
+        const type=await kind(f);
+        if(!type){messages.push(f.name+' hat ein nicht unterstütztes Format.');continue}
+        const url=URL.createObjectURL(new Blob([f],{type}));
+        draft.push({name:f.name,size:f.size,type,url});
+      }catch{messages.push(f.name+' konnte nicht gelesen werden.')}
+    }
+  }finally{
+    busy=false;renderDraft();
+    $('status').textContent=messages.length?messages.join(' '):count(draft.length,'Datei','Dateien')+' ausgewählt.';
+  }
+}
+$('camera').onchange=e=>add(e.target);
+$('files').onchange=e=>add(e.target);
+$('owner').onchange=renderDraft;
+$('saveDoc').onclick=()=>{
+  if(busy||!draft.length)return;
+  const p=policies.find(x=>x.id===Number($('owner').value));
+  docs.push({id:next++,owner:p?p.id:null,pages:draft});draft=[];render();
+  $('status').textContent=p?'Dokument zugeordnet zu '+caption(p)+'.':'Dokument übernommen. Unten kannst du es später zuordnen.';
+};
+render();
+</script></body></html>
